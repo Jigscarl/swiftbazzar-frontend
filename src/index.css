@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-primary: #047857;
+  --color-secondary: #108981;
+  --color-accent: #FACC15;
+  
+  color-scheme:light;
+
+  --bg-main: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --secondary: #ECFDF5;
+
+  --text-main: #111827;
+  --text-muted: #6B7280;
+
+  --border-color: #E5E7EB;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-main: #111827;
+  --bg-card: #1F2937;
+  --bg-secondary: #064E3B;
+
+  --text-main: #F9FAFB;
+  --text-muted: #9CA3AF;
+  --border-color: #374151;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-main);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+button , a {
+  -webkit-tap-highlight-color: transparent;
+}
