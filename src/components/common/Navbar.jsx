@@ -1,10 +1,12 @@
 import {ShoppingBag, ShoppingCart, Search, MapPin, Menu, UserRound} from "lucide-react";
-
+import { Link } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
+import { useCart } from "../../context/CartContext";
 
 export default function Navbar() {
+    const {itemCount} = useCart();
     return (
-        <Header className= "sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 transition-colors">
+        <header className= "sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 transition-colors">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="h-20 flex items-center justify-between gap-6">
                     <a href="/" className="flex items-center gap-2 shrink-0">
@@ -34,19 +36,23 @@ export default function Navbar() {
                         </button>
                         <ThemeToggle/>
 
-                        <button className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-emerald-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200">
+                        <Link to="/cart" aria-label={`Shopping cart, ${itemCount} items`} className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-emerald-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200">
                             <ShoppingCart size={21}/>
-                            <span className="absolute-top-1-right-1 bg-yellow-400 text-gray-900 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0 </span>
-                        </button>
+                            {itemCount > 0 && (
+                                <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-5 h-5 px-1 bg-yellow-400 text-gray-900 text-xs font-bold rounded-full">
+                                    {itemCount > 99 ? "99+" : itemCount}
+                                </span>
+                            )}
+                        </Link>
 
-                        <button className="hidden sm:flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors">
-                            <UserRound size={18}/>
-                            Account
-                        </button>
+                        <Link to="/login" className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium hover:bg-emerald-50 dark:hover:bg-gray-800 transition-colors">
+                          <UserRound size={18}/>
+                          <span className="hidden sm:inline">Account</span>
+                        </Link>
                         <button className="md:hidden p-2 text-gray-700 dark:text-gray-200"><Menu size={23}/></button>
                     </div>
                 </div>
             </div>
-        </Header>
+        </header>
     );
 }
