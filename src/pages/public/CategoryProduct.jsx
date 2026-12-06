@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {Link, useParams} from "react-dom";
+import {Link, useParams} from "react-router-dom";
 import {ArrowLeft, PackageSearch, RefreshCw} from "lucide-react";
 import Navbar from "../../components/common/Navbar";
 import ProductCard from "../../components/marketplace/ProductCard";
@@ -7,10 +7,11 @@ import categoryService from "../../services/categoryService";
 import productService from "../../services/productService";
 
 export default function CategoryProduct(){
-    const {categoryId} = useParams();
+    const {id: categoryId} = useParams();
     const [category, setCategory] = useState(null);
     const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const loadCategory = async() => {
         try {

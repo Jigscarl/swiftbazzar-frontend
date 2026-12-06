@@ -64,7 +64,7 @@ export default function Categories(){
                 {!loading && !error && categories.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                         {categories.map((category) => (
-                            <Link key={category.id} to={`/categories/${category.id}`} className="group relative min-h-44 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:shadow-lg transition-all">
+                            <Link key={category.id} to={`/category/${category.id}`} className="group relative min-h-44 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:shadow-lg transition-all">
                                 {category.imageUrl ? (
                                     <img src={category.imageUrl} alt={category.name} loading="lazy" className="absolute inset-0 w-full h-full  object-cover group-hover:scale-105 transition-transform duration-500"/>
                                 ) : (

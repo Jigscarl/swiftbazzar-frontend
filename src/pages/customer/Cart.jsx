@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import {ArrowLeft , SoppingBag , Trash2 , Minus , Plus ,ShoppingCart,ShoppingBag,} from "lucide-react";
+import {ArrowLeft, Trash2, Minus, Plus, ShoppingCart, ShoppingBag} from "lucide-react";
 import { useCart } from "../../context/CartContext";
 
 export default function Cart(){
-    const{items, removeFromCArt, updateQuantity, itemCount ,subtotal}= useCart();
+    const{items, removeFromCart, updateQuantity, itemCount ,subtotal}= useCart();
     const formatPrice = (value) => new Intl.NumberFormat("en-KE",{
             style : "currency",
             currency : "KES",
@@ -74,7 +74,7 @@ export default function Cart(){
                                                     <Plus size={16}/>
                                                 </button>
                                             </div>
-                                            <button type="button" onClick={() => removeFromCArt(item.productId)} className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 transition-colors">
+                                            <button type="button" onClick={() => removeFromCart(item.productId)} className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 transition-colors">
                                                 <Trash2 size={16}/>
                                                 Remove
                                             </button>

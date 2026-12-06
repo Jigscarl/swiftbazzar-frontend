@@ -20,7 +20,7 @@ export function CartProvider({children}){
             productId : product.id,
             name : product.name,
             price : product.price,
-            imageUr1 : product.imageUrl ?? null,
+            imageUrl : product.imageUrl ?? null,
             vendorId : product.vendorId,
             vendorName : product.vendorName ?? null,
             quantity : 1,
@@ -53,7 +53,7 @@ export function CartProvider({children}){
     );
     const subtotal = useMemo(
         () => items.reduce(
-            (total ,item) => total + item.price * item.quality,0
+            (total ,item) => total + item.price * item.quantity,0
         ),
         [items]
     );

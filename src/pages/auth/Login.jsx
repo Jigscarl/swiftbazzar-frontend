@@ -1,19 +1,21 @@
 import {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
-import {Eye, EyeOff, Login, Loader2, ArrowLeft} from "lucide-react";
+import {Eye, EyeOff, LockKeyhole, Mail,ShoppingBag} from "lucide-react";
 import ThemeToggle from "../../components/common/ThemeToggle";
-import authService from "../../services/authService";
+import {useAuth} from "../../context/AuthContext";
+import { getRoleDashboard } from "../../utils/roleRedirect";
 
 export default function Login(){
    const navigate = useNavigate();
-   const [form, setForm] =useState({email: "", password: ""});
+   const {login} = useAuth();
+   const [formData, setFormData] =useState({email: "", password: ""});
    const [showPassword, setShowPassword] = useState(false);
    const [loading, setLoading] = useState(false);
    const [error, setError] = useState("");
    
    const handleChange = (e) =>{
     const {name, value} = e.target;
-    setForm((prev) =>({
+    setFormData((prev) =>({
         ...prev,
         [name] : value,
     }));
@@ -23,105 +25,111 @@ export default function Login(){
    const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    if(!form.email.trim() || !form.password){
-        setError("Please enter both your email and password.");
+
+    const email = formData.email.trim();
+
+    if(!email || !formData.password){
+        setError("Please enter your email and password.");
+        return;
+    }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)){
+        setError("Please enter a valid email address.");
         return;
     }
     try {
         setLoading(true);
-        await authService.login({
-            email: form.email.trim(),
-            password: form.password,
-        });
-        navigate("/", {replace: true});
+        const user = await login({email, password: formData.password,});
+
+        if(!user || !user.role){
+            setError(
+                "Your account could not be verified. Please try again."
+            );
+            return;
+        }
+        const destination = getRoleDashboard(user.role);
+        navigate(destination, {replace: true})
     } catch (err){
-        setError(
-            err.response?.data?.message || "Invalid email or password. Please try again."
-        );
+        const status = err.response?.status;
+        if (status === 401){
+            setError("Incorrect email or password.");
+        } else if (status === 403){
+            setError("Your account does not have permission to sign in.");
+        } else {
+            setError(
+                err.response?.data?.message || "Unable to sign in. Please try again later."
+            );
+        } 
     } finally {
-        setLoading(false);
-    }
+            setLoading(false);
+        }
    };
 
    return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col">
-        <header className="flex items-center justify-between px-5 sm:px-8 py-5">
-            <Link to="/" className="flex items-center gap-2 font-bold text-xl">
-               <span className="text-emerald-700 dark:text-emerald-400">
-                  Swift
-                </span>
-                <span className="text-yelllow-500 ">Bazaar</span>
-            </Link>
+    <div className= "min-h-screen flex items-center justify-center bg-[var(--bg-main)] px-4 py-10">
+        <div className="absolute top-5 right-5">
             <ThemeToggle/>
-        </header>
-        <main className="flex-1 flex items-center justify-center px-4 py-8">
-            <div className="w-full max-w-md">
-                <Link to="/" className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-emerald-600 mb-5">
-                 <ArrowLeft size={16}/>
-                 Back to marketplace
-                </Link>
-                <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 sm:p-8 shadow-sm">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center mb-5">
-                        <Login size={23} className="text-emerald-700 dark:text-emerald-400"/>
+        </div>
+        <div className="w-full max-w-md">
+            <Link to="/" className="flex items-center justify-center gap-2 mb-8">
+              <div className="w-11 h-11 rounded-xl bg-emerald-700 flex items-center justify-center text-white">
+                <ShoppingBag size={25}/>
+              </div>
+              <span className="text-2xl font-bold">
+                <span className="text-emerald-700">Swift</span>
+                <span className="text-yellow-500">Bazaar</span>
+              </span>
+            </Link>
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-sm p-7 sm:p-9">
+                <div className="text-center mb-7">
+                    <h1 className="text-2xl font-bold text-[var(--text-main)]">Welcome Back</h1>
+                    <p className="text-sm text-[var(--text-muted)] mt-2">Sign in to continue shopping with SwiftBazaar</p>
+                </div>
+                {error && (
+                    <div role="alert" className="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {error}
                     </div>
-                    <h1 className="text-2xl font-bold">Welcome back</h1>
-                    <p className="text-sm text-[var(--text-muted)] mt-2">
-                        Sign in to your SwiftBazaar account.
-                    </p>
-                    {error && (
-                        <div className="mt-5 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 text-sm">
-                            {error}
+                )}
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <div>
+                        <label htmlFor="email" className="block text-sm font-medium mb-2 text-[var(--text-main)]">Email</label>
+                        <div className="relative">
+                            <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
+                            <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="newtsofts@example.com" autoComplete="email" required
+                            className="w-full rounded-lg border border-[var(--border-color)] bg-transparent py-3 pl-10 pr-4 text-[var(--text-main)] outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"/>
+
                         </div>
-                    )}
-
-                    <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-                       <div>
-                        <label htmlFor="email" className="block text-sm font-medium mb-1.5">
-                            Email address
-                        </label>
-                        <input id="email" name="email" type="email" value={form.email} onChange={handleChange} autoComplete="email" required
-                        className="w-full px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-main)] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" placeholder="newtsofts@example.com"/>
-
-                       </div>
-                       <div>
-                        <div className="flex-items-center justify-between mb-1.5">
-                            <label htmlFor="password" className="text-sm font-medium">Password</label>
-                            <Link to="/forgot-password" className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
-                             Forgot password
+                    </div>
+                    <div>
+                        <div className="flex justify-between items-center mb-2">
+                            <label htmlFor="password" className="text-sm font-medium text-[var(--text-main)]">Password</label>
+                            <Link to="/forgot-password" className= "text-sm font-medium text-emerald-700 hover:text-emerald-800">
+                                Forgot password?
                             </Link>
                         </div>
                         <div className="relative">
-                            <input id="password" name="password" type={showPassword ? "text" : "password"} value={form.password} onChange={handleChange} autoComplete="current-password" required
-                            className="w-full px-4 py-3 pr-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-main)] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" placeholder="Enter your password"/>
-                            <button type="button" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? "Hide password" : "Show password"}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-emerald-600">
-                                {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                            <LockKeyhole size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
+                            <input id="password" type={showPassword ? "text" : "password"} name="password" value={formData.password} onChange={handleChange} placeholder="Enter your password" autoComplete="current-password" required
+                            className="w-full rounded-lg border border-[var(--border-color)] bg-transparent py-3 pl-10 pr-12 text-[var(--text-main)] outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"/>
+                            <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                                {showPassword ? <EyeOff size={19}/> : <Eye size={19}/>}
                             </button>
                         </div>
-                       </div>
-                       <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold transition-colors">
-                        {loading ? (
-                            <>
-                             <Loader2 size={18} className="animate-spin"/>
-                             signing in...
-                            </>
-                        ): (
-                            <>
-                             <Login size={18}/>
-                             Sign in
-                            </>
-                        )}
-                       </button>
-                    </form>
-                    <p className="text-sm text-center text-[var(--text-muted)] mt-6">
-                        Don`t have an account?{" "}
-                        <Link to="/register" className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
-                         Create one
-                        </Link>
-                    </p>
+                    </div>
+                    <button type="submit" disabled={loading} className="w-full rounded-lg bg-emerald-700 py-3 font-semibold text-white transition hover:bg-emerald-800 disable:cursor-not-allowed disabled:opacity-60">
+                        {loading ? "Signing in..." : "Sign in"}
+                    </button>
+                </form>
+                <div className="mt-7 text-center text-sm text-[var(--text-muted)]">Don't have an account?{" "}
+                    <Link to="/register" className="font-semibold text-emerald-700 hover:underline">Create an account</Link>
                 </div>
             </div>
-        </main>
+            <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+                Commerce made easy with <span className="font-semibold text-emerald-700">Swift</span>
+                <span className="font-semibold text-yellow-500">Bazaar</span>
+            </p>
+        </div>
+
     </div>
    );
 }

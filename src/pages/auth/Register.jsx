@@ -22,12 +22,12 @@ export default function Register(){
             ...prev,
             [name] : "",
         }));
-        setErrors("");
+        setServerError("");
     };
     const  validateForm = () =>{
         const newErrors = {};
 
-        if(!form.lastName.trim()){
+        if(!form.firstName.trim()){
             newErrors.firstName = "First name is required.";
         }
         if (!form.lastName.trim()){
@@ -42,7 +42,7 @@ export default function Register(){
 
         if(!form.phoneNumber.trim()){
             newErrors.phoneNumber = "Phone number is required."
-        } else if (!/^\+?[o-9\s-] {9,15}$/.test(form.phoneNumber.trim())){
+        } else if (!/^\+?[0-9\s-]{9,15}$/.test(form.phoneNumber.trim())){
             newErrors.phoneNumber = "Enter a valid phone number.";
         }
 
@@ -61,7 +61,7 @@ export default function Register(){
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        serverError("");
+        setServerError("");
         if(!validateForm()) return;
 
         try {
