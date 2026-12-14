@@ -19,17 +19,17 @@ export default function CustomerDashboard(){
         {
             name: "My Orders",
             icon: Package,
-            href: "#orders",
+            href: "/customer/orders",
         },
         {
             name: "My Address",
             icon: MapPin,
-            href: "#address",
+            href: "/customer/addresses",
         },
         {
             name: "My Profile",
             icon: UserRound,
-            href: "profile",
+            href: "/customer/profile",
         },
         {
             name: "Settings",
@@ -96,10 +96,10 @@ export default function CustomerDashboard(){
                         const Icon = item.icon;
                         
                         return (
-                            <a key={item.name} href={item.href} onClick={() => setSidebarOpen(false)} className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition ${index === 0 ? "bg-emerald-700 text-white" : "text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-emerald-700"}`}>
+                            <Link key={item.name} to={item.href} onClick={()=> setSidebarOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-emerald-700 transition">
                                 <Icon size={19}/>
                                 {item.name}
-                            </a>
+                            </Link>
                         );
                     })}
                 </nav>

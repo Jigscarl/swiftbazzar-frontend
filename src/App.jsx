@@ -17,9 +17,21 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 
 //customer pages
 import Cart from "./pages/customer/Cart";
+import OrderHistory from "./pages/customer/OrderHistory";
+import OrderDetails from "./pages/customer/OrderDetails";
+import Profile from "./pages/customer/Profile";
+import Addresses from "./pages/customer/Addresses";
+import Settings from "./pages/customer/Settings";
+import BecomeVendor from "./pages/customer/BecomeVendor";
+import VendorVerification from "./pages/customer/VendorVerification";
+
+//vendor pages
+import VendorLayout from "./layouts/VendorLayout";
+import VenderDashboard from "./pages/vendor/VendorDashboard";
 
 //Authentication protection
 import ProtectedRoute from "./components/auth/ProctectedRoute";
+
 
 
 function PublicLayout({children}){
@@ -51,8 +63,21 @@ function App(){
         <Route element={<ProtectedRoute allowedRoles={["Customer"]}/>}>
           <Route path="/cart" element={<Cart/>}/>
           <Route path="/customer/dashboard" element={<CustomerDashboard/>}/>
+          <Route path="/customer/orders" element={<OrderHistory/>}/>
+          <Route path="/customer/orders/:orderId" element={<OrderDetails/>}/>
+          <Route path="/customer/profile" element={<Profile/>}/>
+          <Route path="/customer/addresses" element={<Addresses/>}/>
+          <Route path="/customer/settings" element={<Settings/>}/>
+          <Route path="/customer/become-vendor" element={<BecomeVendor/>}/>
+          <Route path="/customer/vendor-verification" element={<VendorVerification/>}/>
         </Route>
         <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route element={<ProtectedRoute allowedRoles={["Vendor"]}/>}>
+          <Route path="/Vendor" element={<VendorLayout/>}>
+          <Route index element={<Navigate to="dashboard" replace/>}/>
+          <Route path="dashboard" element={<VenderDashboard/>}/>
+          </Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   )
